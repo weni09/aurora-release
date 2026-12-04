@@ -181,10 +181,16 @@ jobs:
           token: ${{ secrets.SRC_PAT }}
           path: src
 
+      # 固定 Node 版本，不用 node-version-file 读 package.json 的 engines：
+      # engines 写的是范围（^22.18.0 || >=24.12.0），setup-node 解析范围时会
+      # 取满足的最新版——2026-12-04 解析到 26.13.1，导致既有的
+      # transparent.spec.ts / SettingsView.spec.ts / ZashboardView.spec.ts
+      # 在 Node 26 下断言失败，而 Node 24.22.2 下全绿。
+      # 升级 Node 必须先显式改这里并跑通全量测试，不能让它随上游发版漂移。
       - name: 安装 Node
         uses: actions/setup-node@v4
         with:
-          node-version-file: src/frontend/package.json
+          node-version: '24.22.2'
           cache: npm
           cache-dependency-path: src/frontend/package-lock.json
 

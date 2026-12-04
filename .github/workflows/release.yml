@@ -138,10 +138,13 @@ jobs:
           token: ${{ secrets.SRC_PAT }}
           path: src
 
+      # 与 ci.yml 保持一致：固定 Node 24.22.2，不用 node-version-file 读
+      # package.json 的范围型 engines——那会让构建随上游发版漂移（详见
+      # ci.yml 同处的注释）。升级前必须显式改这里并跑通全量测试。
       - name: 安装 Node
         uses: actions/setup-node@v4
         with:
-          node-version-file: src/frontend/package.json
+          node-version: '24.22.2'
           cache: npm
           cache-dependency-path: src/frontend/package-lock.json
 
